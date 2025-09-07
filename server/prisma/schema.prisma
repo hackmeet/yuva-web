@@ -1,0 +1,50 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Mandal {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  area     String?
+  students Student[]
+}
+
+model Student {
+  id          Int       @id @default(autoincrement())
+  studentCode String    @unique
+  name        String
+  mandalId    Int
+  mandal      Mandal    @relation(fields: [mandalId], references: [id])
+  createdAt   DateTime  @default(now())
+  Attendance  Attendance[]
+}
+
+model Event {
+  id        Int       @id @default(autoincrement())
+  name      String
+  eventDate DateTime
+  Attendance Attendance[]
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  student   Student  @relation(fields: [studentId], references: [id])
+  studentId Int
+  event     Event    @relation(fields: [eventId], references: [id])
+  eventId   Int
+  method    String
+  markedAt  DateTime @default(now())
+
+  @@unique([studentId, eventId])
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  username String  @unique
+  password String
+}

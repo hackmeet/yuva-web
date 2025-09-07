@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.0.0/dist/jsQR.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <aside class="sidebar">
+        <h2>Dashboard</h2>
+        <nav>
+            <ul>
+                <li><a href="#user-creation" class="active">User Creation</a></li>
+                <li><a href="#mandal-management">Mandal Management</a></li>
+                <li><a href="#student-management">Student Management</a></li>
+                <li><a href="#attendance">Take Attendance</a></li>
+                <li><a href="#reports">View Reports</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <section id="user-creation" class="content-section active">
+            <h1>User Creation</h1>
+            <div class="card">
+                <form id="user-form">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" class="btn">Create User</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="mandal-management" class="content-section">
+            <h1>Mandal Management</h1>
+            <div class="card">
+                <form id="mandal-form">
+                    <div class="form-group">
+                        <label for="mandal-name">Mandal Name</label>
+                        <input type="text" id="mandal-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="area-name">Area Name</label>
+                        <input type="text" id="area-name" required>
+                    </div>
+                    <button type="submit" class="btn">Add Mandal</button>
+                </form>
+                <div class="list-container">
+                    <h2>Mandal List</h2>
+                    <table id="mandal-table">
+                        <thead>
+                            <tr>
+                                <th>SR No.</th>
+                                <th>Mandal Name</th>
+                                <th>Area Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="student-management" class="content-section">
+            <h1>Student Management</h1>
+            <div class="card">
+                <form id="student-form">
+                    <div class="form-group">
+                        <label for="student-name">Full Name</label>
+                        <input type="text" id="student-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-address">Address</label>
+                        <input type="text" id="student-address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-dob">Date of Birth</label>
+                        <input type="date" id="student-dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-mobile">Mobile Number</label>
+                        <input type="tel" id="student-mobile" pattern="[0-9]{10}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mandal-select">Select Mandal</label>
+                        <select id="mandal-select" required>
+                            <option value="">-- Select Mandal --</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" id="add-student-btn">Add Student</button>
+                    <button type="reset" class="btn btn-secondary" id="cancel-student-btn" style="display:none;">Cancel</button>
+                    <input type="hidden" id="student-id" name="id">
+                </form>
+            </div>
+
+            <div class="card student-list-card">
+                <h2>Student Data</h2>
+                <table id="student-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Mandal</th>
+                            <th>Mobile</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="attendance" class="content-section">
+            <h1>Take Attendance</h1>
+            <div class="card">
+                <div class="attendance-options">
+                    <button class="tab-btn active" data-tab="qr-scan">Scan QR Code</button>
+                    <button class="tab-btn" data-tab="manual-entry">Manual Entry</button>
+                </div>
+
+                <div id="qr-scan" class="tab-content active">
+                    <div class="qr-scanner">
+                        <video id="webcam-preview"></video>
+                        <div class="qr-status" id="qr-status">Scanning for QR code...</div>
+                    </div>
+                </div>
+
+                <div id="manual-entry" class="tab-content">
+                    <form id="manual-form">
+                        <div class="form-group">
+                            <label for="student-identifier">Student ID / Mobile Number</label>
+                            <input type="text" id="student-identifier" placeholder="e.g., S-001 or 9876543210" required>
+                        </div>
+                        <button type="submit" class="btn">Mark Present</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="reports" class="content-section">
+            <h1>Attendance Reports</h1>
+            <div class="card">
+                <div class="report-filters">
+                    <button class="btn btn-secondary" id="weekly-report-btn">Weekly Report</button>
+                    <button class="btn btn-secondary" id="monthly-report-btn">Monthly Report</button>
+                </div>
+                <div class="download-options">
+                    <button class="btn btn-download" data-format="csv">Download CSV</button>
+                    <button class="btn btn-download" data-format="xlsx">Download XLSX</button>
+                    <button class="btn btn-download" data-format="pdf">Download PDF</button>
+                </div>
+                <table id="report-table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Mandal</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Method</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="qr-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <h2>Student QR Code</h2>
+        <p id="qr-modal-name"></p>
+        <div class="qr-code-container">
+            <canvas id="qr-canvas"></canvas>
+            <a id="download-qr-btn" class="btn" download="qrcode.png">Download</a>
+            <a id="send-qr-btn" class="btn" href="#">Send via Email</a>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Node modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Logs
+logs
+*.log
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Runtime data
+*.sqlite
+*.db
+*.sqlite3
+
+# dotenv environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Prisma
+prisma/migrations/
+prisma/.env
+
+# VS Code
+.vscode/
+
+# MacOS
+.DS_Store
+
+# Frontend assets (if using generated files)
+*.local
+*.cache
+
+# Coverage
+coverage/
+
+# Optional npm cache folder
+.npm
+
+# Temporary files
+*.tmp
